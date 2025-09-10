@@ -68,6 +68,34 @@
               File Panduan
             </a>
           </li>
+          
+          <!-- Ticket Management Section -->
+          <li class="nav-item">
+            <a class="nav-link {{ Request::is('dashboard/tickets*') && !Request::has('needs_response') ? 'active' : '' }}" href="/dashboard/tickets">
+              <span data-feather="message-square"></span>
+              All Tickets
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {{ Request::has('needs_response') && Request::get('needs_response') == '1' ? 'active' : '' }}" href="/dashboard/tickets?needs_response=1">
+              <span data-feather="message-circle"></span>
+              Need Response
+              @php
+                $needsResponseCount = \App\Models\Ticket::whereDoesntHave('responses', function($q) {
+                  $q->where('is_visible_to_reporter', true);
+                })->where('status', '!=', 'closed')->count();
+              @endphp
+              @if($needsResponseCount > 0)
+                <span class="badge bg-warning rounded-pill ms-2">{{ $needsResponseCount }}</span>
+              @endif
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {{ Request::is('dashboard/ticket-categories*') ? 'active' : '' }}" href="/dashboard/ticket-categories">
+              <span data-feather="tag"></span>
+              Ticket Categories
+            </a>
+          </li>
         
           @endcan
           @can('superadmin')          

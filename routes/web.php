@@ -19,6 +19,10 @@ use App\Http\Controllers\ImagePropertyController;
 use App\Http\Controllers\KeyController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\UserManagementController;
+use App\Http\Controllers\Dashboard\TicketController;
+use App\Http\Controllers\Dashboard\TicketCategoryController;
+use App\Http\Controllers\Dashboard\TicketResponseController;
+use App\Http\Controllers\Public\PublicTicketController;
 use App\Models\File;
 use App\Models\Guidance;
 use App\Models\ImageProperty;
@@ -180,10 +184,66 @@ Route::resource('/dashboard/profils', ProfilController::class)->middleware('admi
 
 Route::resource('/dashboard/files', FileController::class)->only(['index', 'create', 'store', 'destroy'])->middleware('admin');
 
-Route::resource('/dashboard/users', UserManagementController::class)->only(['index', 'edit', 'update'])->middleware(Spatie\Csp\AddCspHeaders::class,'superadmin');
+Route::resource('/dashboard/users', UserManagementController::class)->only(['index', 'edit', 'update'])->middleware(['auth', Spatie\Csp\AddCspHeaders::class, 'superadmin']);
 
 Route::resource('/dashboard/services', ServiceController::class)->middleware('admin');
 
 Route::resource('/dashboard/keys', KeyController::class)->only(['index', 'create', 'store', 'destroy'])->middleware('admin');
 
 Route::resource('/dashboard/guidances', GuidanceController::class)->except('show')->middleware('admin');
+
+// Ticketing System Routes
+Route::middleware(['auth'])->group(function () {
+    // Dashboard Tickets
+    Route::resource('/dashboard/tickets', TicketController::class)->names([
+        'index' => 'dashboard.tickets.index',
+        'create' => 'dashboard.tickets.create',
+        'store' => 'dashboard.tickets.store',
+        'show' => 'dashboard.tickets.show',
+        'edit' => 'dashboard.tickets.edit',
+        'update' => 'dashboard.tickets.update',
+        'destroy' => 'dashboard.tickets.destroy'
+    ]);
+    
+    // Add ticket response
+    Route::post('/dashboard/tickets/{ticket}/responses', [TicketController::class, 'addResponse'])
+         ->name('dashboard.tickets.addResponse');
+    
+    // Ticket Categories (Admin only)
+    Route::middleware(['admin'])->group(function () {
+    // Ticket responses
+    Route::resource('/dashboard/ticket-responses', TicketResponseController::class)->only([
+        'store', 'edit', 'update', 'destroy'
+    ])->names([
+        'store' => 'dashboard.ticket-responses.store',
+        'edit' => 'dashboard.ticket-responses.edit',
+        'update' => 'dashboard.ticket-responses.update',
+        'destroy' => 'dashboard.ticket-responses.destroy'
+    ]);
+
+    // Ticket bulk actions
+    Route::post('/dashboard/tickets/bulk-action', [TicketController::class, 'bulkAction'])
+        ->name('dashboard.tickets.bulk-action');
+
+    // Ticket attachments download
+    Route::get('/dashboard/tickets/{ticket}/attachments/{index}', [TicketController::class, 'downloadAttachment'])
+        ->name('dashboard.tickets.download-attachment');
+
+        Route::resource('/dashboard/ticket-categories', TicketCategoryController::class)->names([
+            'index' => 'dashboard.ticket-categories.index',
+            'create' => 'dashboard.ticket-categories.create',
+            'store' => 'dashboard.ticket-categories.store',
+            'show' => 'dashboard.ticket-categories.show',
+            'edit' => 'dashboard.ticket-categories.edit',
+            'update' => 'dashboard.ticket-categories.update',
+            'destroy' => 'dashboard.ticket-categories.destroy'
+        ]);
+    });
+});
+
+// Public Ticket Submission (no auth required)
+Route::get('/report-incident', [PublicTicketController::class, 'create'])->name('public.tickets.create');
+Route::post('/report-incident', [PublicTicketController::class, 'store'])->name('public.tickets.store');
+Route::get('/track-ticket', [PublicTicketController::class, 'track'])->name('public.tickets.track');
+Route::post('/track-ticket', [PublicTicketController::class, 'track'])->name('public.tickets.track.submit');
+Route::get('/ticket/{ticket_number}', [PublicTicketController::class, 'show'])->name('public.tickets.show');

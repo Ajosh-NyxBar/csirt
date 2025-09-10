@@ -23,8 +23,8 @@
                         <a href="/profil" class="btn btn-outline-light btn-lg me-3">
                             <i class="bx bx-info-circle me-2"></i>Read More
                         </a>
-                        <a href="/contact" class="btn btn-danger btn-lg">
-                            <i class="bx bx-phone me-2"></i>Lapor Insiden
+                        <a href="{{ route('public.tickets.create') }}" class="btn btn-danger btn-lg">
+                            <i class="bx bx-error-alt me-2"></i>Lapor Insiden
                         </a>
                     </div>
                     

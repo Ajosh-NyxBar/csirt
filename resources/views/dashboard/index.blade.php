@@ -109,6 +109,34 @@
                 </div>
             </div>
         </div>
+
+        <!-- Ticket Statistics Card -->
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="stats-icon bg-warning bg-opacity-10 text-warning">
+                                <i class="bi bi-ticket-perforated fs-4"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="text-muted small">Need Response</div>
+                            @php
+                                $needsResponseCount = \App\Models\Ticket::whereDoesntHave('responses', function($q) {
+                                    $q->where('is_visible_to_reporter', true);
+                                })->where('status', '!=', 'closed')->count();
+                            @endphp
+                            <div class="fs-4 fw-bold">{{ $needsResponseCount }}</div>
+                            <div class="text-warning small">
+                                <i class="bi bi-reply"></i>
+                                <a href="/dashboard/tickets?needs_response=1" class="text-decoration-none">View all</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Recent Activities and Quick Actions -->
