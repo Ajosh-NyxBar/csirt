@@ -90,11 +90,12 @@
 
                         <!-- Category Field -->
                         <div class="mb-4">
-                            <label for="category" class="form-label fw-bold">
+                            <label for="category_id" class="form-label fw-bold">
                                 <i class="bi bi-bookmark me-1"></i>
                                 Kategori <span class="text-danger">*</span>
                             </label>
                             <select class="form-select form-select-lg @error('category_id') is-invalid @enderror" 
+                                    id="category_id"
                                     name="category_id" required>
                                 <option value="">Pilih kategori post...</option>
                                 @foreach ($categories as $category)

@@ -88,7 +88,7 @@
                                 <img src="{{ asset('storage/' . $post->image) }}" 
                                      alt="{{ $post->title }}" 
                                      class="img-fluid w-100"
-                                     style="height: 400px; object-fit: cover;">
+                                     style="height: 400px; width: 100%; object-fit: cover;">
                                 <div class="image-overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-end">
                                     <div class="p-3">
                                         <span class="badge bg-dark bg-opacity-75 px-3 py-2">
@@ -297,9 +297,13 @@
         .card-img-wrapper {
             overflow: hidden;
             border-radius: 10px 10px 0 0;
+            height: 180px;
         }
 
         .card-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
             transition: transform 0.3s ease;
         }
 

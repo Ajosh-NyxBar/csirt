@@ -13,10 +13,16 @@ class UpdateTicketResponsesTypeColumn extends Migration
      */
     public function up()
     {
-        Schema::table('ticket_responses', function (Blueprint $table) {
-            // Change the type column from enum to varchar for more flexibility
-            $table->string('type', 50)->default('response')->change();
-        });
+        // Check if the table exists before trying to modify it
+        if (Schema::hasTable('ticket_responses')) {
+            Schema::table('ticket_responses', function (Blueprint $table) {
+                // Change the type column from enum to varchar for more flexibility
+                $table->string('type', 50)->default('response')->change();
+            });
+        } else {
+            // Log that the table doesn't exist
+            \Log::info('ticket_responses table does not exist, skipping column update migration');
+        }
     }
 
     /**
@@ -26,8 +32,14 @@ class UpdateTicketResponsesTypeColumn extends Migration
      */
     public function down()
     {
-        Schema::table('ticket_responses', function (Blueprint $table) {
-            $table->enum('type', ['internal', 'public', 'auto'])->default('public')->change();
-        });
+        // Check if the table exists before trying to modify it
+        if (Schema::hasTable('ticket_responses')) {
+            Schema::table('ticket_responses', function (Blueprint $table) {
+                $table->enum('type', ['internal', 'public', 'auto'])->default('public')->change();
+            });
+        } else {
+            // Log that the table doesn't exist
+            \Log::info('ticket_responses table does not exist, skipping column rollback migration');
+        }
     }
 }

@@ -177,14 +177,14 @@
                                                 <div class="author-icon me-2">
                                                     <i class="bi bi-person-circle text-primary fs-5"></i>
                                                 </div>
-                                                <small class="fw-bold">{{ $post->author->name }}</small>
+                                                <small class="fw-bold">{{ $post->author ? $post->author->name : 'Unknown Author' }}</small>
                                             </div>
                                         </td>
                                     @endcan
                                     <td class="py-3">
                                         <span class="badge bg-light text-dark border">
                                             <i class="bi bi-tag me-1"></i>
-                                            {{ $post->category->name }}
+                                            {{ $post->category ? $post->category->name : 'Uncategorized' }}
                                         </span>
                                     </td>
                                     <td class="py-3">

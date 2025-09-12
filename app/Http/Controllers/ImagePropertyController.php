@@ -54,7 +54,7 @@ class ImagePropertyController extends Controller
         ]);
 
         if($request->file('image')) {
-            $validatedData['image'] = $request->file('image')->store('image-property');
+            $validatedData['image'] = $request->file('image')->store('image-property', 'public');
         }
 
         $validatedData['slug'] = Str::slug($validatedData['name'],'-');
@@ -112,9 +112,9 @@ class ImagePropertyController extends Controller
 
         if($request->file('image')) {
             if($property->image){
-                Storage::delete($property->image);
+                Storage::disk('public')->delete($property->image);
             }
-            $validatedData['image'] = $request->file('image')->store('image-property');
+            $validatedData['image'] = $request->file('image')->store('image-property', 'public');
         }
 
         $validatedData['slug'] = Str::slug($request->name,'-');
@@ -134,7 +134,7 @@ class ImagePropertyController extends Controller
     {
         
         if($property->image) {
-           Storage::delete($property->image);
+           Storage::disk('public')->delete($property->image);
         }
         ImageProperty::destroy($property->id);
 

@@ -13,6 +13,13 @@ class DropIncompleteTicketTables extends Migration
      */
     public function up()
     {
+        // First drop foreign key constraints
+        Schema::table('ticket_responses', function (Blueprint $table) {
+            $table->dropForeign(['ticket_id']);
+        });
+        
+        // Then drop the tables
+        Schema::dropIfExists('ticket_responses');
         Schema::dropIfExists('tickets');
     }
 

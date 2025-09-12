@@ -78,8 +78,9 @@ class PublicTicketController extends Controller
         return view('public.tickets.success', compact('ticket'));
     }
 
-    public function show($ticketNumber)
+    public function show(Request $request, $ticketNumber)
     {
+        // Middleware has already verified access, so we can proceed safely
         $ticket = Ticket::with(['category', 'responses' => function ($query) {
             $query->where('is_visible_to_reporter', true)->orderBy('created_at', 'asc');
         }])
@@ -105,10 +106,19 @@ class PublicTicketController extends Controller
                 return back()->withErrors(['ticket_number' => 'Ticket not found or email does not match.']);
             }
 
+            // Store verification in session
+            session()->put('verified_ticket_' . $ticket->ticket_number, true);
+            
+            // Set session expiry (30 minutes)
+            session()->put('verified_ticket_' . $ticket->ticket_number . '_expires', now()->addMinutes(30));
+
             return redirect()->route('public.tickets.show', $ticket->ticket_number);
         }
 
-        return view('public.tickets.track');
+        // Pre-fill ticket number if passed from direct access attempt
+        $ticketNumber = session()->pull('ticket_number', old('ticket_number'));
+
+        return view('public.tickets.track', compact('ticketNumber'));
     }
 
     private function generateTicketNumber()

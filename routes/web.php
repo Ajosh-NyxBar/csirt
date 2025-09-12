@@ -209,8 +209,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/dashboard/tickets/{ticket}/responses', [TicketController::class, 'addResponse'])
          ->name('dashboard.tickets.addResponse');
     
-    // Ticket Categories (Admin only)
-    Route::middleware(['admin'])->group(function () {
     // Ticket responses
     Route::resource('/dashboard/ticket-responses', TicketResponseController::class)->only([
         'store', 'edit', 'update', 'destroy'
@@ -229,6 +227,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard/tickets/{ticket}/attachments/{index}', [TicketController::class, 'downloadAttachment'])
         ->name('dashboard.tickets.download-attachment');
 
+    // Ticket Categories (Admin only)
+    Route::middleware(['admin'])->group(function () {
         Route::resource('/dashboard/ticket-categories', TicketCategoryController::class)->names([
             'index' => 'dashboard.ticket-categories.index',
             'create' => 'dashboard.ticket-categories.create',
@@ -246,4 +246,4 @@ Route::get('/report-incident', [PublicTicketController::class, 'create'])->name(
 Route::post('/report-incident', [PublicTicketController::class, 'store'])->name('public.tickets.store');
 Route::get('/track-ticket', [PublicTicketController::class, 'track'])->name('public.tickets.track');
 Route::post('/track-ticket', [PublicTicketController::class, 'track'])->name('public.tickets.track.submit');
-Route::get('/ticket/{ticket_number}', [PublicTicketController::class, 'show'])->name('public.tickets.show');
+Route::get('/ticket/{ticket_number}', [PublicTicketController::class, 'show'])->name('public.tickets.show')->middleware('verify.ticket');

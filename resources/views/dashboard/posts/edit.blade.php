@@ -97,11 +97,12 @@
 
                         <!-- Category Field -->
                         <div class="mb-4">
-                            <label for="category" class="form-label fw-bold">
+                            <label for="category_id" class="form-label fw-bold">
                                 <i class="bi bi-bookmark me-1"></i>
                                 Kategori <span class="text-danger">*</span>
                             </label>
                             <select class="form-select form-select-lg @error('category_id') is-invalid @enderror" 
+                                    id="category_id"
                                     name="category_id" required>
                                 <option value="">Pilih kategori post...</option>
                                 @foreach ($categories as $category)
@@ -119,7 +120,7 @@
                             @enderror
                             <div class="form-text">
                                 <i class="bi bi-tag me-1"></i>
-                                Kategori saat ini: <strong>{{ $post->category->name }}</strong>
+                                Kategori saat ini: <strong>{{ $post->category ? $post->category->name : 'Tidak ada kategori' }}</strong>
                             </div>
                         </div>
                         
@@ -302,11 +303,11 @@
                         </div>
                         <div class="col-6">
                             <small class="text-muted d-block">Penulis:</small>
-                            <small class="fw-bold">{{ $post->author->name }}</small>
+                            <small class="fw-bold">{{ $post->author ? $post->author->name : 'Unknown Author' }}</small>
                         </div>
                         <div class="col-6">
                             <small class="text-muted d-block">Kategori:</small>
-                            <small class="fw-bold">{{ $post->category->name }}</small>
+                            <small class="fw-bold">{{ $post->category ? $post->category->name : 'Tidak ada kategori' }}</small>
                         </div>
                         <div class="col-12">
                             <small class="text-muted d-block">Status publikasi:</small>

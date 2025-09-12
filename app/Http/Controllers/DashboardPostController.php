@@ -23,13 +23,13 @@ class DashboardPostController extends Controller
         if(auth()->user()->is_admin){
             return view('dashboard.posts.index', [
                 'profils' => Profil::latest()->get(),
-                'posts' => Post::latest()->get(),
+                'posts' => Post::with(['category', 'author'])->latest()->get(),
                 'properties' => ImageProperty::where('property', 'Logo')->latest()->get()
             ]);
         }
         return view('dashboard.posts.index', [
             'profils' => Profil::latest()->get(),
-            'posts' => Post::where('user_id', auth()->user()->id)->get(),
+            'posts' => Post::with(['category', 'author'])->where('user_id', auth()->user()->id)->get(),
             'properties' => ImageProperty::where('property', 'Logo')->latest()->get()
         ]);
     }
@@ -71,7 +71,7 @@ class DashboardPostController extends Controller
         }
 
         if($request->file('image')) {
-            $validatedData['image'] = $request->file('image')->store('post-image');
+            $validatedData['image'] = $request->file('image')->store('post-image', 'public');
         }
 
         $validatedData['user_id'] = auth()->user()->id;
@@ -90,6 +90,7 @@ class DashboardPostController extends Controller
      */
     public function show(Post $post)
     {
+        $post->load(['category', 'author']);
         return view('dashboard.posts.show', [
             'profils' => Profil::latest()->get(),
             'post' => $post,
@@ -106,6 +107,7 @@ class DashboardPostController extends Controller
     public function edit(Post $post)
     {
         if(auth()->user()->is_admin){
+            $post->load(['category', 'author']);
             return view('dashboard.posts.edit', [
                 'profils' => Profil::latest()->get(),
                 'post' => $post,
@@ -147,9 +149,9 @@ class DashboardPostController extends Controller
 
         if($request->file('image')) {
             if($post->image){
-                Storage::delete($post->image);
+                Storage::disk('public')->delete($post->image);
             }
-            $validatedData['image'] = $request->file('image')->store('post-image');
+            $validatedData['image'] = $request->file('image')->store('post-image', 'public');
         }
 
         $validatedData['user_id'] = auth()->user()->id;
@@ -170,7 +172,7 @@ class DashboardPostController extends Controller
     {
         if(auth()->user()->is_admin){
             if($post->image) {
-                Storage::delete($post->image);
+                Storage::disk('public')->delete($post->image);
             }
             Post::destroy($post->id);
 

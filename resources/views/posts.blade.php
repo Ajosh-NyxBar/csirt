@@ -85,8 +85,7 @@
                                 <div class="featured-image position-relative">
                                     <img src="{{ asset('storage/' . $posts[0]->image) }}" 
                                          alt="{{ $posts[0]->title }}" 
-                                         class="img-fluid w-100 h-100"
-                                         style="object-fit: cover; min-height: 300px;">
+                                         class="featured-img">
                                     <div class="featured-overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-end">
                                         <div class="p-4">
                                             <span class="badge bg-danger px-3 py-2 fs-6">
@@ -153,11 +152,10 @@
                         @foreach ($posts->skip(1) as $post)
                             <div class="col-lg-4 col-md-6">
                                 <div class="card h-100 border-0 shadow-sm post-card">
-                                    <div class="card-img-wrapper position-relative overflow-hidden">
+                                    <div class="card-img-wrapper">
                                         <img src="{{ asset('storage/' . $post->image) }}" 
                                              alt="{{ $post->title }}" 
-                                             class="card-img-top"
-                                             style="height: 200px; object-fit: cover;">
+                                             class="post-img">
                                         <div class="category-badge position-absolute top-0 start-0 m-3">
                                             <a href="/posts?category={{ $post->category->slug }}" 
                                                class="badge bg-dark bg-opacity-75 text-decoration-none px-3 py-2">
@@ -281,8 +279,21 @@
         }
 
         .featured-image {
-            height: 300px;
+            height: 350px;
             overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+        }
+
+        .featured-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 30%;
+            display: block;
         }
 
         .featured-overlay {
@@ -305,8 +316,27 @@
             justify-content: center;
         }
 
+        /* Card Container */
         .post-card {
             transition: all 0.3s ease;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden;
+            border-radius: 12px !important;
+            height: 100% !important;
+        }
+
+        /* Card Body */
+        .post-card .card-body {
+            flex: 1 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            padding: 1.5rem !important;
+            margin: 0 !important;
+        }
+
+        .post-card .card-text {
+            flex-grow: 1;
         }
 
         .post-card:hover {
@@ -314,8 +344,31 @@
             box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
         }
 
-        .card-img-wrapper {
-            position: relative;
+        /* Card Image Wrapper - Fixed Height Container */
+        .post-card .card-img-wrapper {
+            position: relative !important;
+            overflow: hidden !important;
+            height: 200px !important;
+            width: 100% !important;
+            display: block !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border-radius: 12px 12px 0 0 !important;
+        }
+
+        /* Card Image - Fill Container Completely */
+        .post-card .card-img-wrapper .post-img {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            border-radius: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            display: block !important;
+            transition: transform 0.3s ease;
         }
 
         .card-overlay {
@@ -328,11 +381,7 @@
             opacity: 1;
         }
 
-        .card-img-wrapper img {
-            transition: transform 0.3s ease;
-        }
-
-        .post-card:hover .card-img-wrapper img {
+        .post-card:hover .card-img-wrapper .post-img {
             transform: scale(1.1);
         }
 

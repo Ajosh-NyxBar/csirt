@@ -50,11 +50,16 @@
           const image = document.querySelector('#image');
           const imgPreview = document.querySelector('.img-preview');
 
-          imgPreview.style.display = 'block';
-
-          const blob = URL.createObjectURL(image.files[0]);imgPreview.src = blob;
+          if (image.files && image.files[0]) {
+              imgPreview.style.display = 'block';
+              
+              const reader = new FileReader();
+              reader.onload = function(e) {
+                  imgPreview.src = e.target.result;
+              }
+              reader.readAsDataURL(image.files[0]);
+          }
         }
-
     </script>
 @endsection
 

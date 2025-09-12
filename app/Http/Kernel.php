@@ -69,5 +69,6 @@ class Kernel extends HttpKernel
         'admin' => \App\Http\Middleware\IsAdmin::class,
         'superadmin' =>  \App\Http\Middleware\IsSuperadmin::class,
         'white.list' => \App\Http\Middleware\WhiteListIpAddressessMiddleware::class,
+        'verify.ticket' => \App\Http\Middleware\VerifyTicketAccess::class,
     ];
 }

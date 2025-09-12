@@ -20,19 +20,29 @@
 
             <div class="mb-3">
               <label for="property" class="form-label">Property</label>
-              <select class="form-select" id="property" name="property">
-                <option value="Logo" >Logo</option>
-                <option value="Banner" >Banner</option>
+              <select class="form-select @error('property') is-invalid @enderror" id="property" name="property" required>
+                <option value="">Choose Property Type...</option>
+                <option value="Logo" {{ old('property') == 'Logo' ? 'selected' : '' }}>Logo</option>
+                <option value="Banner" {{ old('property') == 'Banner' ? 'selected' : '' }}>Banner</option>
               </select>
+              @error('property')
+              <div class="invalid-feedback">
+                  {{ $message }}
+              </div>
+              @enderror
             </div>
 
             <div class="mb-3">
-              <label for="image" class="form-label">Image Property</label>
-              <img class="img-preview img-fluid mb-3 col-sm-5">
-              <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image" onchange="previewImage()">
+              <label for="image" class="form-label">Image Property <span class="text-danger">*</span></label>
+              <img class="img-preview img-fluid mb-3 col-sm-5" style="display: none;">
+              <input class="form-control @error('image') is-invalid @enderror" type="file" id="image" name="image" onchange="previewImage()" required accept="image/*">
               @error('image')
                 <div class="invalid-feedback">{{ $message }}</div>
               @enderror
+              <div class="form-text">
+                <i class="bi bi-info-circle me-1"></i>
+                Supported formats: JPEG, PNG, JPG, GIF, SVG. Maximum file size: 2MB.
+              </div>
             </div>
 
             <button type="submit" class="btn btn-primary">Create Property</button>
@@ -44,9 +54,15 @@
           const image = document.querySelector('#image');
           const imgPreview = document.querySelector('.img-preview');
 
-          imgPreview.style.display = 'block';
-
-          const blob = URL.createObjectURL(image.files[0]);imgPreview.src = blob;
+          if (image.files && image.files[0]) {
+              imgPreview.style.display = 'block';
+              
+              const reader = new FileReader();
+              reader.onload = function(e) {
+                  imgPreview.src = e.target.result;
+              }
+              reader.readAsDataURL(image.files[0]);
+          }
         }
     </script>
 @endsection

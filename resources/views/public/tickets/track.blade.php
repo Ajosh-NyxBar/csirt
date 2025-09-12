@@ -150,6 +150,13 @@
             </div>
             
             <div class="track-body">
+                @if (session('error'))
+                    <div class="alert alert-warning">
+                        <i class="bx bx-error-circle me-2"></i>
+                        {{ session('error') }}
+                    </div>
+                @endif
+                
                 @if ($errors->any())
                     <div class="alert alert-danger">
                         <i class="bx bx-error-circle me-2"></i>
@@ -169,7 +176,7 @@
                             id="ticket_number" 
                             name="ticket_number" 
                             placeholder="e.g., TKT20250910001"
-                            value="{{ old('ticket_number') }}"
+                            value="{{ $ticketNumber ?? old('ticket_number') }}"
                             required
                         >
                         <div class="form-text">Enter the ticket number provided when you submitted your incident report</div>

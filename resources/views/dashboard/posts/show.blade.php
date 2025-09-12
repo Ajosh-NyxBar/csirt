@@ -58,7 +58,7 @@
                                 </div>
                                 <div class="d-flex align-items-center">
                                     <i class="bi bi-bookmark me-2"></i>
-                                    <span>{{ $post->category->name }}</span>
+                                    <span>{{ $post->category ? $post->category->name : 'Tidak ada kategori' }}</span>
                                 </div>
                                 @if($post->created_at != $post->updated_at)
                                     <div class="d-flex align-items-center">
@@ -168,7 +168,7 @@
                         <div>
                             <span class="badge bg-light text-dark border">
                                 <i class="bi bi-tag me-1"></i>
-                                {{ $post->category->name }}
+                                {{ $post->category ? $post->category->name : 'Tidak ada kategori' }}
                             </span>
                         </div>
                     </div>
