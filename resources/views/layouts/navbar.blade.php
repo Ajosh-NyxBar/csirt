@@ -45,13 +45,8 @@
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link {{ Request::is('report-incident') ? 'active' : '' }}" href="{{ route('public.tickets.create') }}">
-              <i class="bx bx-error-alt me-1"></i>Lapor Insiden
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {{ Request::is('track-ticket') ? 'active' : '' }}" href="{{ route('public.tickets.track') }}">
-              <i class="bx bx-search me-1"></i>Lacak Tiket
+            <a class="nav-link {{ Request::is('csirt-login') ? 'active' : '' }}" href="{{ route('login') }}">
+              <i class="bx bx-log-in me-1"></i>Login
             </a>
           </li>
           <li class="nav-item">

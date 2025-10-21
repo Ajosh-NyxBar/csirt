@@ -212,7 +212,7 @@
 
         <div class="action-buttons">
             <a href="{{ $trackingUrl }}" class="btn">Track Your Report</a>
-            <a href="{{ route('public.tickets.track') }}" class="btn btn-secondary">Track Another Report</a>
+            <a href="{{ route('dinas.portal') }}" class="btn btn-secondary">Dinas Portal</a>
         </div>
 
         <div style="background: #f8f9fa; padding: 20px; border-radius: 6px; margin: 20px 0;">

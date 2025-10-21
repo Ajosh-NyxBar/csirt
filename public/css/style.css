@@ -1493,3 +1493,62 @@ html {
         margin-bottom: 15px;
     }
 }
+
+/* Ensure Boxicons load properly */
+.bx {
+    font-family: 'boxicons' !important;
+    font-style: normal;
+    font-weight: normal;
+    font-variant: normal;
+    text-transform: none;
+    line-height: 1;
+    vertical-align: -.125em;
+    display: inline-block;
+}
+
+/* Bootstrap Icons support */
+.bi {
+    font-family: "bootstrap-icons" !important;
+    font-style: normal;
+    font-weight: normal;
+    font-variant: normal;
+    text-transform: none;
+    line-height: 1;
+    vertical-align: -.125em;
+    display: inline-block;
+}
+
+/* Icon fallback styling */
+.info-card .info-icon,
+.rfc-header .badge,
+.pdf-header {
+    position: relative;
+}
+
+/* Ensure icons are visible */
+.info-card .info-icon i {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.badge i {
+    font-size: 0.9rem;
+    margin-right: 0.25rem;
+}
+
+/* Additional icon styling for RFC2350 page */
+.rfc-header .badge {
+    background: linear-gradient(135deg, #007bff, #0056b3) !important;
+    border: none;
+    box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+}
+
+.pdf-header i {
+    font-size: 1.2rem;
+}
+
+/* Feature list icons */
+.feature-list li i {
+    margin-right: 0.5rem;
+    font-size: 1rem;
+}

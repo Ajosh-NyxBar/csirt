@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Profil;
+use App\Models\AdminRole;
 use Illuminate\Http\Request;
 use App\Models\ImageProperty;
 use Illuminate\Support\Facades\Hash;
@@ -20,7 +21,7 @@ class UserManagementController extends Controller
     {
         return view('dashboard.users.index', [
             'profils' => Profil::latest()->get(),
-            'users' => User::all(),
+            'users' => User::with('adminRole')->get(),
             'properties' => ImageProperty::where('property', 'Logo')->latest()->get()
         ]);
     }
@@ -32,7 +33,12 @@ class UserManagementController extends Controller
      */
     public function create()
     {
-        //
+        return view('dashboard.users.create', [
+            'profils' => Profil::latest()->get(),
+            'properties' => ImageProperty::where('property', 'Logo')->latest()->get(),
+            'users' => User::all(),
+            'adminRoles' => AdminRole::orderBy('display_name')->get()
+        ]);
     }
 
     /**
@@ -43,7 +49,38 @@ class UserManagementController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validatedData = $request->validate([
+            'name' => 'required|max:255',
+            'username' => 'required|min:3|max:255|unique:users',
+            'email' => 'required|email:dns|unique:users',
+            'password' => [
+                'required',
+                'confirmed',
+                Password::min(8)
+                    ->mixedCase()
+                    ->letters()
+                    ->numbers()
+                    ->symbols()
+                    ->uncompromised(),
+            ],
+            'admin_role_id' => 'nullable|exists:admin_roles,id',
+        ]);
+
+        // Set admin status based on checkbox
+        $validatedData['is_admin'] = $request->has('is_admin');
+        $validatedData['is_superadmin'] = $request->has('is_superadmin');
+
+        // Set admin_role_id to null if not admin
+        if (!$validatedData['is_admin']) {
+            $validatedData['admin_role_id'] = null;
+        }
+
+        // Hash password
+        $validatedData['password'] = Hash::make($validatedData['password']);
+
+        User::create($validatedData);
+
+        return redirect('/dashboard/users')->with('success', 'User has been created successfully!');
     }
 
     /**
@@ -69,7 +106,8 @@ class UserManagementController extends Controller
             'profils' => Profil::latest()->get(),
             'user' => $user,
             'properties' => ImageProperty::where('property', 'Logo')->latest()->get(),
-            'users' => User::all()
+            'users' => User::all(),
+            'adminRoles' => AdminRole::orderBy('display_name')->get()
         ]);
     }
 
@@ -84,11 +122,12 @@ class UserManagementController extends Controller
     {
 
         $rules = [
-            'name' => 'required|max:255'
+            'name' => 'required|max:255',
+            'admin_role_id' => 'nullable|exists:admin_roles,id',
         ];
 
         if($request->username != $user->username) {
-            $rules['username'] = ['required', 'min:3', 'max:255', 'unique:users', 'regex:/^([a-z])+?(-|_|.)([a-z])+$/i'];
+            $rules['username'] = 'required|min:3|max:255|unique:users';
         }
 
         if($request->email != $user->email) {
@@ -113,6 +152,12 @@ class UserManagementController extends Controller
             $validatedData['is_admin'] = true;
         } else {
             $validatedData['is_admin'] = false;
+            $validatedData['admin_role_id'] = null; // Clear admin role if not admin
+        }
+
+        // Set admin_role_id to null if not admin
+        if (!$validatedData['is_admin']) {
+            $validatedData['admin_role_id'] = null;
         }
 
         if($request->has('password')) {

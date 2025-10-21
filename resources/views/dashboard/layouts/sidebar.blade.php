@@ -20,45 +20,45 @@
                             <span class="nav-text">Dashboard</span>
                         </a>
                     </li>
+                    @can('admin')
                     <li class="nav-item">
                         <a class="nav-link {{ Request::is('dashboard/posts*') ? 'active' : '' }}" href="/dashboard/posts">
                             <i class="fas fa-edit nav-icon"></i>
                             <span class="nav-text">My Posts</span>
                         </a>
                     </li>
+                    @endcan
                 </ul>
             </div>
 
-            <!-- Ticket Management Section -->
+            <!-- Dinas Reports Section (Always Visible) -->
             <div class="nav-section mt-4">
                 <h6 class="nav-section-title">
-                    <i class="fas fa-ticket-alt me-2"></i>
-                    Ticket Management
+                    <i class="fas fa-building me-2"></i>
+                    Laporan Dinas
                 </h6>
                 <ul class="nav flex-column nav-pills">
                     <li class="nav-item">
-                        <a class="nav-link {{ Request::is('dashboard/tickets*') && !Request::has('needs_response') ? 'active' : '' }}" href="/dashboard/tickets">
-                            <i class="fas fa-list nav-icon"></i>
-                            <span class="nav-text">All Tickets</span>
+                        <a class="nav-link {{ Request::is('dashboard/dinas-reports*') ? 'active' : '' }}" href="/dashboard/dinas-reports">
+                            <i class="fas fa-file-alt nav-icon text-primary"></i>
+                            <span class="nav-text">Kelola Laporan</span>
                             @php
-                                $totalTickets = \App\Models\Ticket::count();
+                                if (auth()->user()->is_superadmin) {
+                                    // Superadmin can see all reports
+                                    $userReportsCount = \App\Models\DinasReport::count();
+                                } elseif (auth()->user()->is_admin && auth()->user()->adminRole) {
+                                    // Admin can only see reports matching their specialization
+                                    $userReportsCount = \App\Models\DinasReport::where('field_type', auth()->user()->adminRole->name)->count();
+                                } elseif (auth()->user()->is_admin) {
+                                    // Admin without specific role can see all reports
+                                    $userReportsCount = \App\Models\DinasReport::count();
+                                } else {
+                                    // Regular users can only see their own reports
+                                    $userReportsCount = \App\Models\DinasReport::where('user_id', auth()->id())->count();
+                                }
                             @endphp
-                            @if($totalTickets > 0)
-                                <span class="badge bg-info rounded-pill ms-auto">{{ $totalTickets }}</span>
-                            @endif
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ Request::has('needs_response') && Request::get('needs_response') == '1' ? 'active' : '' }}" href="/dashboard/tickets?needs_response=1">
-                            <i class="fas fa-exclamation-circle nav-icon text-warning"></i>
-                            <span class="nav-text">Need Response</span>
-                            @php
-                                $needsResponseCount = \App\Models\Ticket::whereDoesntHave('responses', function($q) {
-                                    $q->where('is_visible_to_reporter', true);
-                                })->where('status', '!=', 'closed')->count();
-                            @endphp
-                            @if($needsResponseCount > 0)
-                                <span class="badge bg-warning rounded-pill ms-auto">{{ $needsResponseCount }}</span>
+                            @if($userReportsCount > 0)
+                                <span class="badge bg-primary rounded-pill ms-auto">{{ $userReportsCount }}</span>
                             @endif
                         </a>
                     </li>
@@ -77,12 +77,6 @@
                             <a class="nav-link {{ Request::is('dashboard/categories*') ? 'active' : '' }}" href="/dashboard/categories">
                                 <i class="fas fa-tags nav-icon"></i>
                                 <span class="nav-text">Post Categories</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ Request::is('dashboard/ticket-categories*') ? 'active' : '' }}" href="/dashboard/ticket-categories">
-                                <i class="fas fa-bookmark nav-icon"></i>
-                                <span class="nav-text">Ticket Categories</span>
                             </a>
                         </li>
                         <li class="nav-item">

@@ -5,6 +5,7 @@ use App\Models\Footer;
 use App\Models\Profil;
 use App\Models\Category;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\LoginController;
@@ -22,7 +23,7 @@ use App\Http\Controllers\UserManagementController;
 use App\Http\Controllers\Dashboard\TicketController;
 use App\Http\Controllers\Dashboard\TicketCategoryController;
 use App\Http\Controllers\Dashboard\TicketResponseController;
-use App\Http\Controllers\Public\PublicTicketController;
+use App\Http\Controllers\DinasReportController;
 use App\Models\File;
 use App\Models\Guidance;
 use App\Models\ImageProperty;
@@ -146,6 +147,25 @@ Route::get('/test-contact', function() {
     }
 });
 
+// Dinas Portal (replacement for public ticket)
+Route::get('/dinas-portal', function() {
+    return view('dinas-portal', [
+        "includeHero" => false,
+        'footers' => Footer::latest()->get(),
+        'categories' => Category::all(),
+        'profils' => Profil::latest()->get(),
+        'posts' => Post::where('published', true)->latest()->get(),
+        'files' => File::latest()->get(),
+        'keys' => Key::latest()->get(),
+        'propertiez'  => ImageProperty::where('property', 'Banner')->latest()->get(),
+        'properties' => ImageProperty::where('property', 'Logo')->latest()->get()
+    ]);
+})->name('dinas.portal')->middleware(Spatie\Csp\AddCspHeaders::class);
+
+// Redirect old public ticket routes to dinas portal
+Route::redirect('/report-incident', '/dinas-portal', 301);
+Route::redirect('/track-ticket', '/dinas-portal', 301);
+
 
 Route::get('/csirt-login', [LoginController::class, 'index'])->name('login')->middleware('white.list','guest',Spatie\Csp\AddCspHeaders::class);
 Route::post('/login', [LoginController::class, 'authenticate']);
@@ -162,6 +182,14 @@ Route::post('/register', [RegisterController::class, 'store'])->middleware('admi
 Route::resource('/posts', PostController::class)->only(['index', 'show'])->middleware(Spatie\Csp\AddCspHeaders::class);
 
 Route::get('/dashboard', function(){
+    $user = Auth::user();
+    
+    // Redirect user biasa (bukan admin/superadmin) langsung ke dinas reports
+    if (!$user->is_admin && !$user->is_superadmin) {
+        return redirect()->route('dinas-reports.index');
+    }
+    
+    // Admin dan superadmin tetap ke dashboard utama
     return view ('dashboard.index',[
         'properties' => ImageProperty::where('property', 'Logo')->latest()->get(),
         'profils' => Profil::latest()->get(),   
@@ -169,8 +197,8 @@ Route::get('/dashboard', function(){
 })->middleware('auth');
 
 
-Route::get('/dashboard/posts/checkSlug', [DashboardPostController::class, 'checkSlug'])->middleware('auth');
-Route::resource('/dashboard/posts', DashboardPostController::class)->middleware('auth');
+Route::get('/dashboard/posts/checkSlug', [DashboardPostController::class, 'checkSlug'])->middleware('admin');
+Route::resource('/dashboard/posts', DashboardPostController::class)->middleware('admin');
 
 Route::get('/dashboard/categories/checkSlug', [AdminCategoryController::class, 'checkSlug'])->middleware('auth');
 Route::resource('/dashboard/categories', AdminCategoryController::class)->except('show')->middleware('admin');
@@ -184,7 +212,7 @@ Route::resource('/dashboard/profils', ProfilController::class)->middleware('admi
 
 Route::resource('/dashboard/files', FileController::class)->only(['index', 'create', 'store', 'destroy'])->middleware('admin');
 
-Route::resource('/dashboard/users', UserManagementController::class)->only(['index', 'edit', 'update'])->middleware(['auth', Spatie\Csp\AddCspHeaders::class, 'superadmin']);
+Route::resource('/dashboard/users', UserManagementController::class)->only(['index', 'create', 'store', 'edit', 'update'])->middleware(['auth', Spatie\Csp\AddCspHeaders::class, 'superadmin']);
 
 Route::resource('/dashboard/services', ServiceController::class)->middleware('admin');
 
@@ -241,9 +269,33 @@ Route::middleware(['auth'])->group(function () {
     });
 });
 
-// Public Ticket Submission (no auth required)
-Route::get('/report-incident', [PublicTicketController::class, 'create'])->name('public.tickets.create');
-Route::post('/report-incident', [PublicTicketController::class, 'store'])->name('public.tickets.store');
-Route::get('/track-ticket', [PublicTicketController::class, 'track'])->name('public.tickets.track');
-Route::post('/track-ticket', [PublicTicketController::class, 'track'])->name('public.tickets.track.submit');
-Route::get('/ticket/{ticket_number}', [PublicTicketController::class, 'show'])->name('public.tickets.show')->middleware('verify.ticket');
+// Dinas Reports Routes (menggantikan public ticketing)
+Route::middleware(['auth'])->group(function () {
+    // Export PDF route (must be before resource routes)
+    Route::get('/dashboard/dinas-reports/export/pdf', [DinasReportController::class, 'exportPdf'])->name('dinas-reports.export-pdf');
+    
+    Route::resource('/dashboard/dinas-reports', DinasReportController::class)->names([
+        'index' => 'dinas-reports.index',
+        'create' => 'dinas-reports.create', 
+        'store' => 'dinas-reports.store',
+        'show' => 'dinas-reports.show',
+        'edit' => 'dinas-reports.edit',
+        'update' => 'dinas-reports.update'
+    ]);
+});
+
+// Incident Reports Routes
+Route::middleware(['auth'])->group(function () {
+    // Export PDF route (must be before resource routes)
+    Route::get('/dashboard/incident-reports/export/pdf', [\App\Http\Controllers\IncidentReportController::class, 'exportPdf'])->name('incident-reports.export-pdf');
+    
+    Route::resource('/dashboard/incident-reports', \App\Http\Controllers\IncidentReportController::class)->names([
+        'index' => 'incident-reports.index',
+        'create' => 'incident-reports.create', 
+        'store' => 'incident-reports.store',
+        'show' => 'incident-reports.show',
+        'edit' => 'incident-reports.edit',
+        'update' => 'incident-reports.update',
+        'destroy' => 'incident-reports.destroy'
+    ]);
+});

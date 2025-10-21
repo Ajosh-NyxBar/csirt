@@ -156,14 +156,14 @@
                                             </a>
                                             <button type="button" 
                                                     class="btn btn-outline-danger btn-sm"
-                                                    onclick="confirmDelete('{{ $file->name }}')"
+                                                    onclick="deleteFile('{{ $file->id }}', '{{ $file->name }}')"
                                                     title="Hapus File">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </div>
 
                                         <!-- Hidden delete form -->
-                                        <form id="delete-form-{{ $loop->iteration }}" 
+                                        <form id="delete-form-{{ $file->id }}" 
                                               action="/dashboard/files/{{ $file->name }}" 
                                               method="post" 
                                               class="d-none">
@@ -308,72 +308,55 @@
         }
     </style>
 
-    <!-- Delete Confirmation Modal -->
-    <div class="modal fade" id="deleteModal" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header border-0">
-                    <h5 class="modal-title">
-                        <i class="bi bi-exclamation-triangle text-warning me-2"></i>
-                        Konfirmasi Hapus
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <p class="mb-3">Apakah Anda yakin ingin menghapus file ini?</p>
-                    <div class="alert alert-warning border-0">
-                        <i class="bi bi-info-circle me-2"></i>
-                        <strong>Perhatian:</strong> Tindakan ini tidak dapat dibatalkan. 
-                        File akan dihapus secara permanen dari server.
-                    </div>
-                    <p class="text-muted small mb-0">
-                        File: <strong id="fileName"></strong>
-                    </p>
-                </div>
-                <div class="modal-footer border-0">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                        <i class="bi bi-x-lg me-1"></i>
-                        Batal
-                    </button>
-                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
-                        <i class="bi bi-trash me-1"></i>
-                        Hapus File
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
+    <!-- Modal removed to avoid conflicts -->
 
     <script>
-        let deleteFormId = null;
-
-        function confirmDelete(fileName) {
-            const index = Array.from(document.querySelectorAll('tbody tr')).findIndex(row => 
-                row.querySelector('h6').textContent === fileName
-            ) + 1;
+        // Simple and conflict-free delete function
+        function deleteFile(fileId, fileName) {
+            // Get the form
+            const form = document.getElementById('delete-form-' + fileId);
             
-            deleteFormId = `delete-form-${index}`;
-            document.getElementById('fileName').textContent = fileName;
+            if (!form) {
+                alert('Error: Form tidak ditemukan. Silakan refresh halaman.');
+                return;
+            }
             
-            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
-            modal.show();
+            // Simple confirmation dialog
+            const message = 'Apakah Anda yakin ingin menghapus file "' + fileName + '"?\n\nPerhatian: Tindakan ini tidak dapat dibatalkan.';
+            
+            if (confirm(message)) {
+                // Show loading in a non-conflicting way
+                const button = event.target.closest('button');
+                if (button) {
+                    button.innerHTML = '<i class="bi bi-hourglass-split"></i>';
+                    button.disabled = true;
+                }
+                
+                // Submit the form
+                form.submit();
+            }
         }
 
-        document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
-            if (deleteFormId) {
-                document.getElementById(deleteFormId).submit();
-            }
-        });
-
-        // Auto dismiss alerts
+        // Auto dismiss alerts (with error handling)
         document.addEventListener('DOMContentLoaded', function() {
-            const alerts = document.querySelectorAll('.alert-dismissible');
-            alerts.forEach(function(alert) {
-                setTimeout(function() {
-                    const bsAlert = new bootstrap.Alert(alert);
-                    bsAlert.close();
-                }, 5000);
-            });
+            setTimeout(function() {
+                const alerts = document.querySelectorAll('.alert-dismissible');
+                alerts.forEach(function(alert) {
+                    try {
+                        if (typeof bootstrap !== 'undefined' && bootstrap.Alert) {
+                            const bsAlert = new bootstrap.Alert(alert);
+                            bsAlert.close();
+                        } else {
+                            // Fallback - just hide the alert
+                            alert.style.display = 'none';
+                        }
+                    } catch (error) {
+                        console.warn('Alert dismiss error:', error);
+                        // Fallback - just hide the alert
+                        alert.style.display = 'none';
+                    }
+                });
+            }, 5000);
         });
     </script>
 @endsection

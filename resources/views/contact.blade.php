@@ -22,7 +22,8 @@
                             
                             <!-- Location -->
                             <div class="contact-item mb-4">
-                                <div class="d-flex align-items-start">
+                            
+                            456<div class="d-flex align-items-start">
                                     <div class="contact-icon">
                                         <i class="bx bx-map text-primary"></i>
                                     </div>

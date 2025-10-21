@@ -15,9 +15,9 @@
                     <i class="fas fa-download me-1"></i>Export
                 </button>
             </div>
-            <button type="button" class="btn btn-sm btn-primary">
+            <a href="/dashboard/users/create" class="btn btn-sm btn-primary">
                 <i class="fas fa-plus me-1"></i>Add User
-            </button>
+            </a>
         </div>
     </div>
 
@@ -173,9 +173,15 @@
                                 </td>
                                 <td class="py-3">
                                     @if ($user->is_admin)
-                                        <span class="badge bg-success bg-gradient">
-                                            <i class="fas fa-user-shield me-1"></i>Administrator
-                                        </span>
+                                        @if ($user->adminRole)
+                                            <span class="badge bg-gradient" style="background-color: {{ $user->adminRole->color }};">
+                                                <i class="{{ $user->adminRole->icon }} me-1"></i>{{ $user->adminRole->display_name }}
+                                            </span>
+                                        @else
+                                            <span class="badge bg-success bg-gradient">
+                                                <i class="fas fa-user-shield me-1"></i>Administrator
+                                            </span>
+                                        @endif
                                     @else
                                         <span class="badge bg-secondary bg-gradient">
                                             <i class="fas fa-user me-1"></i>User

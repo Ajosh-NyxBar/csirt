@@ -215,6 +215,43 @@
                                             <i class="fas fa-exclamation-circle me-1"></i>{{ $message }}
                                         </div>
                                     @enderror
+                                    
+                                    <!-- Admin Role Selection (only visible when admin is checked and not superadmin) -->
+                                    <div class="mt-3" id="adminRoleSection">
+                                        <label for="admin_role_id" class="form-label fw-semibold">
+                                            <i class="fas fa-user-tag me-2 text-muted"></i>Admin Specialization
+                                        </label>
+                                        <select class="form-select @error('admin_role_id') is-invalid @enderror" 
+                                                id="admin_role_id" 
+                                                name="admin_role_id">
+                                            <option value="">Select Admin Role</option>
+                                            @foreach($adminRoles as $role)
+                                                <option value="{{ $role->id }}" 
+                                                        {{ $user->admin_role_id == $role->id ? 'selected' : '' }}
+                                                        data-color="{{ $role->color }}"
+                                                        data-icon="{{ $role->icon }}">
+                                                    {{ $role->display_name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('admin_role_id')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                        <div class="form-text small">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            Choose the specialization area for this admin to handle specific types of reports
+                                        </div>
+                                        
+                                        @if($user->adminRole)
+                                        <div class="mt-2 p-2 rounded" style="background-color: {{ $user->adminRole->color }}15; border-left: 3px solid {{ $user->adminRole->color }};">
+                                            <small class="text-muted">
+                                                <i class="{{ $user->adminRole->icon }} me-1"></i>
+                                                Current: <strong>{{ $user->adminRole->display_name }}</strong>
+                                                <br>{{ $user->adminRole->description }}
+                                            </small>
+                                        </div>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -353,6 +390,26 @@
         const firstError = document.querySelector('.is-invalid');
         if (firstError) {
             firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        
+        // Admin role section toggle
+        const adminCheckbox = document.getElementById('is_admin');
+        const adminRoleSection = document.getElementById('adminRoleSection');
+        
+        function toggleAdminRoleSection() {
+            if (adminCheckbox.checked) {
+                adminRoleSection.style.display = 'block';
+            } else {
+                adminRoleSection.style.display = 'none';
+                document.getElementById('admin_role_id').value = '';
+            }
+        }
+        
+        if (adminCheckbox && adminRoleSection) {
+            adminCheckbox.addEventListener('change', toggleAdminRoleSection);
+            
+            // Initial state
+            toggleAdminRoleSection();
         }
     </script>
 @endsection

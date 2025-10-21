@@ -45,4 +45,45 @@ class User extends Authenticatable
     public function posts(){
         return $this->hasMany(Post::class);
     }
+
+    public function adminRole()
+    {
+        return $this->belongsTo(AdminRole::class);
+    }
+
+    public function dinasReports()
+    {
+        return $this->hasMany(DinasReport::class);
+    }
+
+    public function assignedReports()
+    {
+        return $this->hasMany(DinasReport::class, 'assigned_admin_id');
+    }
+
+    public function canAccessReport(DinasReport $report)
+    {
+        if ($this->is_superadmin) {
+            return true;
+        }
+        
+        if ($this->is_admin && $this->admin_role_id) {
+            $adminRole = AdminRole::find($this->admin_role_id);
+            return $report->field_type === $adminRole->name;
+        }
+        
+        return $report->user_id === $this->id;
+    }
+
+    /**
+     * K64: Check if user has API access
+     * 
+     * @return bool
+     */
+    public function hasApiAccess(): bool
+    {
+        return $this->is_admin || $this->is_superadmin;
+    }
+
+
 }

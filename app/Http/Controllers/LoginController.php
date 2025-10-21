@@ -11,14 +11,9 @@ use App\Models\ImageProperty;
 use App\Models\Key;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Foundation\Auth\ThrottlesLogins;
-
 
 class LoginController extends Controller
 {
-
-    protected $maxAttempts = 2; // Default is 5
-    protected $decayMinutes = 1; // Default is 1
 
     public function index(){
         return view('login.index', [
@@ -43,18 +38,14 @@ class LoginController extends Controller
             'captcha' => 'required|captcha'
         ]);
 
-        if(Auth::attempt([
-            'email' => $request->email,
-            'password' => $request->password
-        ])){
-            Auth::logoutOtherDevices(request('password'));
-
+        if(Auth::attempt($request->only('email','password'))){
             $request->session()->regenerate();
-
             return redirect()->intended('/dashboard');
         } 
 
-        // return back()->with('loginError', 'Login Failed');
+        return back()->withErrors([
+            'email' => 'Login failed!',
+        ]);
     }
 
     public function reloadCaptcha()
@@ -66,9 +57,18 @@ class LoginController extends Controller
         Auth::logout();
 
         $request->session()->invalidate();
-
         $request->session()->regenerateToken();
 
         return redirect('/');
+    }
+    
+    /**
+     * Get the login username to be used by the controller.
+     *
+     * @return string
+     */
+    public function username()
+    {
+        return 'email';
     }
 }
