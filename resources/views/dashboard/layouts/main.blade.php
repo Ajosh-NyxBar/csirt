@@ -68,6 +68,7 @@
 
       <script nonce="{{ csp_nonce() }}" src="/js/dashboard.js"></script>
       <script nonce="{{ csp_nonce() }}" src="{{ asset('js/services-dashboard.js') }}"></script>
+      
   </body>
 </html>
 

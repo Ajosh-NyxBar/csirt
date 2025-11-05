@@ -214,11 +214,37 @@ class DinasReportController extends Controller
 
     private function sendNotificationToAdmin(DinasReport $report)
     {
+        // Kirim email ke admin yang di-assign
         if ($report->assignedAdmin) {
-            // Implementasi email notification
             Mail::to($report->assignedAdmin->email)->send(
                 new \App\Mail\DinasReportNotification($report)
             );
+        }
+        
+        // Kirim email ke semua superadmin
+        $superAdmins = User::where('is_superadmin', 1)->get();
+        foreach ($superAdmins as $superAdmin) {
+            Mail::to($superAdmin->email)->send(
+                new \App\Mail\DinasReportNotification($report)
+            );
+        }
+        
+        // Kirim email ke admin yang sesuai bidang (jika berbeda dengan assigned admin)
+        if ($report->field_type) {
+            $adminRole = AdminRole::where('name', $report->field_type)->first();
+            
+            if ($adminRole) {
+                $admins = User::where('admin_role_id', $adminRole->id)
+                             ->where('is_admin', true)
+                             ->where('id', '!=', $report->assigned_admin_id ?? 0) // Hindari duplikasi
+                             ->get();
+                
+                foreach ($admins as $admin) {
+                    Mail::to($admin->email)->send(
+                        new \App\Mail\DinasReportNotification($report)
+                    );
+                }
+            }
         }
     }
 
@@ -301,5 +327,34 @@ class DinasReportController extends Controller
         $filename = 'Rekap_Laporan_Dinas_' . now()->format('Y-m-d_His') . '.pdf';
         
         return $pdf->download($filename);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \App\Models\DinasReport  $dinasReport
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy(DinasReport $dinasReport)
+    {
+        // Only superadmin can delete reports
+        if (!Auth::user()->is_superadmin) {
+            return back()->with('error', 'Anda tidak memiliki izin untuk menghapus laporan!');
+        }
+
+        // Delete attachments from storage
+        if ($dinasReport->attachments && is_array($dinasReport->attachments)) {
+            foreach ($dinasReport->attachments as $attachment) {
+                if (isset($attachment['path'])) {
+                    Storage::disk('public')->delete($attachment['path']);
+                }
+            }
+        }
+
+        $reportNumber = $dinasReport->report_number;
+        $dinasReport->delete();
+
+        return redirect()->route('dinas-reports.index')
+                        ->with('success', "Laporan '$reportNumber' berhasil dihapus!");
     }
 }

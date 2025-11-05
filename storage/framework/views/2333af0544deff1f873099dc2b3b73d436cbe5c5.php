@@ -56,7 +56,7 @@
                     <div class="card border-0 shadow-sm h-100 text-center">
                         <div class="card-body py-4">
                             <div class="stat-icon mx-auto mb-3">
-                                <i class="bx bx-shield-check text-warning fs-1"></i>
+                                <i class="bx bx-time-five text-warning fs-1"></i>
                             </div>
                             <h3 class="fw-bold text-warning">24/7</h3>
                             <p class="text-muted mb-0">Akses Tersedia</p>

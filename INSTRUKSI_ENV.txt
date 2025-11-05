@@ -1,0 +1,43 @@
+========================================
+INSTRUKSI KONFIGURASI SECURITY
+========================================
+
+Tambahkan baris-baris berikut ke file .env Anda:
+
+# ============================================
+# SECURITY CONFIGURATION (Post-Pentest Fix)
+# ============================================
+
+# Cookie Security - Mencegah Session Hijacking (CVSS 6.8)
+SESSION_SECURE_COOKIE=false
+SESSION_SAME_SITE_COOKIE=strict
+
+# CATATAN PENTING:
+# - Untuk DEVELOPMENT (HTTP): SESSION_SECURE_COOKIE=false
+# - Untuk PRODUCTION (HTTPS): SESSION_SECURE_COOKIE=true
+# 
+# Cookie dengan flag 'Secure' hanya akan dikirim via HTTPS.
+# Jika Anda set true tapi menggunakan HTTP, session tidak akan bekerja!
+
+========================================
+CARA MENAMBAHKAN:
+========================================
+
+1. Buka file .env di root project
+2. Scroll ke bawah atau cari bagian session configuration
+3. Copy-paste 2 baris di atas
+4. Simpan file
+5. Restart server Laravel (php artisan serve)
+
+========================================
+VERIFIKASI:
+========================================
+
+Setelah menambahkan konfigurasi, cek di browser:
+1. Buka DevTools (F12)
+2. Masuk ke tab Application > Cookies
+3. Cari cookie session Laravel
+4. Pastikan ada flag: HttpOnly, SameSite=Strict
+5. Di production (HTTPS), pastikan ada flag Secure
+
+========================================

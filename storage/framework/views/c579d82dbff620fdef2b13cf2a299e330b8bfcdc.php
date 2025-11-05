@@ -78,7 +78,7 @@ unset($__errorArgs, $__bag); ?>
                         </div>
 
                         <!-- Password Field -->
-                        <div class="form-group mb-3">
+                        <div class="form-group mb-4">
                             <label for="password" class="form-label">
                                 <i class="bx bx-lock me-2 text-primary"></i>Password
                             </label>
@@ -94,14 +94,6 @@ unset($__errorArgs, $__bag); ?>
                                     <i class="bx bx-hide" id="toggleIcon"></i>
                                 </button>
                             </div>
-                        </div>
-
-                        <!-- Show Password Checkbox -->
-                        <div class="form-check mb-4">
-                            <input class="form-check-input" type="checkbox" id="checkPassword">
-                            <label class="form-check-label text-muted" for="checkPassword">
-                                <i class="bx bx-show me-1"></i>Show Password
-                            </label>
                         </div>
 
                         <!-- Captcha Section -->
@@ -187,34 +179,22 @@ unset($__errorArgs, $__bag); ?>
 <script nonce="<?php echo e(csp_nonce()); ?>" type="text/javascript">
 document.addEventListener('DOMContentLoaded', function() {
     // Show/Hide Password functionality
-    const checkPassword = document.getElementById("checkPassword");
     const passwordField = document.getElementById("password");
     const togglePassword = document.getElementById("togglePassword");
     const toggleIcon = document.getElementById("toggleIcon");
 
-    // Checkbox toggle
-    checkPassword.addEventListener("change", function() {
-        if (this.checked) {
-            passwordField.type = "text";
-            toggleIcon.className = "bx bx-show";
-        } else {
-            passwordField.type = "password";
-            toggleIcon.className = "bx bx-hide";
-        }
-    });
-
     // Button toggle
-    togglePassword.addEventListener("click", function() {
-        if (passwordField.type === "password") {
-            passwordField.type = "text";
-            toggleIcon.className = "bx bx-show";
-            checkPassword.checked = true;
-        } else {
-            passwordField.type = "password";
-            toggleIcon.className = "bx bx-hide";
-            checkPassword.checked = false;
-        }
-    });
+    if (togglePassword) {
+        togglePassword.addEventListener("click", function() {
+            if (passwordField.type === "password") {
+                passwordField.type = "text";
+                toggleIcon.className = "bx bx-show";
+            } else {
+                passwordField.type = "password";
+                toggleIcon.className = "bx bx-hide";
+            }
+        });
+    }
 
     // Captcha reload
     const reloadBtn = document.getElementById('reload');

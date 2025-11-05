@@ -28,6 +28,26 @@
               @enderror
             </div>
 
+            <div class="mb-3" id="position-field" style="display: {{ $property->property === 'Team' ? 'block' : 'none' }};">
+              <label for="position" class="form-label">Position / Jabatan</label>
+              <input type="text" class="form-control @error('position') is-invalid @enderror" id="position" name="position" value="{{ old('position', $property->position) }}" placeholder="e.g., Ketua Tim">
+              @error('position')
+              <div class="invalid-feedback">
+                  {{ $message }}
+              </div>
+              @enderror
+            </div>
+
+            <div class="mb-3" id="description-field" style="display: {{ $property->property === 'Team' ? 'block' : 'none' }};">
+              <label for="description" class="form-label">Description</label>
+              <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description" rows="3" placeholder="Short bio or description">{{ old('description', $property->description) }}</textarea>
+              @error('description')
+              <div class="invalid-feedback">
+                  {{ $message }}
+              </div>
+              @enderror
+            </div>
+
             <div class="mb-3">
               <label for="image" class="form-label">Image Property</label>
               @if ($property->image)

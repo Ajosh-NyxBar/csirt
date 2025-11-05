@@ -66,7 +66,8 @@ Route::get('/profil', function () {
         'files' => File::latest()->get(),
         'keys' => Key::latest()->get(),
         'propertiez'  => ImageProperty::where('property', 'Banner')->latest()->get(),
-        'properties' => ImageProperty::where('property', 'Logo')->latest()->get()
+        'properties' => ImageProperty::where('property', 'Logo')->latest()->get(),
+        'teamMembers' => ImageProperty::where('property', 'Team')->latest()->take(5)->get()
     ]);
 })->middleware(Spatie\Csp\AddCspHeaders::class);
 
@@ -168,7 +169,7 @@ Route::redirect('/track-ticket', '/dinas-portal', 301);
 
 
 Route::get('/csirt-login', [LoginController::class, 'index'])->name('login')->middleware('white.list','guest',Spatie\Csp\AddCspHeaders::class);
-Route::post('/login', [LoginController::class, 'authenticate']);
+Route::post('/login', [LoginController::class, 'authenticate'])->middleware('throttle:5,1'); // Rate limit: 5 attempts per minute
 Route::get('/login/reload-captcha', [LoginController::class, 'reloadCaptcha']);
 Route::post('/logout', [LoginController::class, 'logout']);
 
@@ -212,7 +213,7 @@ Route::resource('/dashboard/profils', ProfilController::class)->middleware('admi
 
 Route::resource('/dashboard/files', FileController::class)->only(['index', 'create', 'store', 'destroy'])->middleware('admin');
 
-Route::resource('/dashboard/users', UserManagementController::class)->only(['index', 'create', 'store', 'edit', 'update'])->middleware(['auth', Spatie\Csp\AddCspHeaders::class, 'superadmin']);
+Route::resource('/dashboard/users', UserManagementController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])->middleware(['auth', Spatie\Csp\AddCspHeaders::class, 'superadmin']);
 
 Route::resource('/dashboard/services', ServiceController::class)->middleware('admin');
 
@@ -271,8 +272,8 @@ Route::middleware(['auth'])->group(function () {
 
 // Dinas Reports Routes (menggantikan public ticketing)
 Route::middleware(['auth'])->group(function () {
-    // Export PDF route (must be before resource routes)
-    Route::get('/dashboard/dinas-reports/export/pdf', [DinasReportController::class, 'exportPdf'])->name('dinas-reports.export-pdf');
+    // Export PDF route (must be before resource routes) - Only for superadmin
+    Route::get('/dashboard/dinas-reports/export/pdf', [DinasReportController::class, 'exportPdf'])->name('dinas-reports.export-pdf')->middleware('superadmin');
     
     Route::resource('/dashboard/dinas-reports', DinasReportController::class)->names([
         'index' => 'dinas-reports.index',
@@ -280,8 +281,14 @@ Route::middleware(['auth'])->group(function () {
         'store' => 'dinas-reports.store',
         'show' => 'dinas-reports.show',
         'edit' => 'dinas-reports.edit',
-        'update' => 'dinas-reports.update'
-    ]);
+        'update' => 'dinas-reports.update',
+        'destroy' => 'dinas-reports.destroy'
+    ])->except(['destroy']);
+    
+    // Delete route - Only for superadmin
+    Route::delete('/dashboard/dinas-reports/{dinas_report}', [DinasReportController::class, 'destroy'])
+         ->name('dinas-reports.destroy')
+         ->middleware('superadmin');
 });
 
 // Incident Reports Routes

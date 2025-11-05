@@ -217,11 +217,18 @@ class IncidentReportController extends Controller
 
     private function sendNotificationToAdmin(IncidentReport $report)
     {
-        // For now, send to all admins or specific CSIRT team
-        $adminEmail = config('app.admin_email', 'csirt@purwakartakab.go.id');
-        
         try {
-            Mail::to($adminEmail)->send(new IncidentReportNotification($report));
+            // Kirim email ke semua superadmin
+            $superAdmins = \App\Models\User::where('is_superadmin', 1)->get();
+            foreach ($superAdmins as $superAdmin) {
+                Mail::to($superAdmin->email)->send(new IncidentReportNotification($report));
+            }
+            
+            // Kirim email ke semua admin
+            $admins = \App\Models\User::where('is_admin', 1)->get();
+            foreach ($admins as $admin) {
+                Mail::to($admin->email)->send(new IncidentReportNotification($report));
+            }
         } catch (\Exception $e) {
             \Log::error('Failed to send incident report notification: ' . $e->getMessage());
         }

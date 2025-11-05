@@ -24,8 +24,29 @@
                 <option value="">Choose Property Type...</option>
                 <option value="Logo" {{ old('property') == 'Logo' ? 'selected' : '' }}>Logo</option>
                 <option value="Banner" {{ old('property') == 'Banner' ? 'selected' : '' }}>Banner</option>
+                <option value="Team" {{ old('property') == 'Team' ? 'selected' : '' }}>Team Member</option>
               </select>
               @error('property')
+              <div class="invalid-feedback">
+                  {{ $message }}
+              </div>
+              @enderror
+            </div>
+
+            <div class="mb-3" id="position-field" style="display: none;">
+              <label for="position" class="form-label">Position / Jabatan</label>
+              <input type="text" class="form-control @error('position') is-invalid @enderror" id="position" name="position" value="{{ old('position') }}" placeholder="e.g., Ketua Tim">
+              @error('position')
+              <div class="invalid-feedback">
+                  {{ $message }}
+              </div>
+              @enderror
+            </div>
+
+            <div class="mb-3" id="description-field" style="display: none;">
+              <label for="description" class="form-label">Description</label>
+              <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description" rows="3" placeholder="Short bio or description">{{ old('description') }}</textarea>
+              @error('description')
               <div class="invalid-feedback">
                   {{ $message }}
               </div>
@@ -64,6 +85,26 @@
               reader.readAsDataURL(image.files[0]);
           }
         }
+
+        // Show/hide position and description fields based on property type
+        document.addEventListener('DOMContentLoaded', function() {
+            const propertySelect = document.getElementById('property');
+            const positionField = document.getElementById('position-field');
+            const descriptionField = document.getElementById('description-field');
+
+            function toggleTeamFields() {
+                if (propertySelect.value === 'Team') {
+                    positionField.style.display = 'block';
+                    descriptionField.style.display = 'block';
+                } else {
+                    positionField.style.display = 'none';
+                    descriptionField.style.display = 'none';
+                }
+            }
+
+            propertySelect.addEventListener('change', toggleTeamFields);
+            toggleTeamFields(); // Run on page load
+        });
     </script>
 @endsection
 

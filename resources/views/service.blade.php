@@ -17,7 +17,7 @@
                         <div class="card-body p-5">
                             <div class="text-center mb-4">
                                 <div class="service-icon-lg mb-3">
-                                    <i class="bx bx-shield-check"></i>
+                                    <i class="bx bxs-shield"></i>
                                 </div>
                                 <h3 class="text-primary">Layanan Utama</h3>
                             </div>

@@ -459,7 +459,7 @@ section {
 
 /* Login Button */
 .login-btn {
-    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
     border: none;
     border-radius: 12px;
     padding: 15px 30px;
@@ -470,9 +470,9 @@ section {
 }
 
 .login-btn:hover {
-    background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+    background: linear-gradient(135deg, var(--primary-dark), #1e40af);
     transform: translateY(-2px);
-    box-shadow: 0 15px 35px rgba(74, 144, 226, 0.4);
+    box-shadow: 0 15px 35px rgba(59, 130, 246, 0.4);
 }
 
 .login-btn:disabled {

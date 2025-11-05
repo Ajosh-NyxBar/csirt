@@ -4,11 +4,13 @@
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <h1 class="h2">Laporan Dinas</h1>
     <div class="btn-toolbar mb-2 mb-md-0">
+        @if(auth()->user()->is_superadmin)
         <div class="btn-group me-2">
             <button type="button" class="btn btn-outline-success" data-bs-toggle="collapse" data-bs-target="#exportFilters">
                 <i class="bi bi-file-earmark-pdf me-1"></i>Export PDF
             </button>
         </div>
+        @endif
         <a href="{{ route('dinas-reports.create') }}" class="btn btn-primary">
             <i class="bi bi-plus-circle me-1"></i>
             Buat Laporan Baru
@@ -24,7 +26,16 @@
     </div>
 @endif
 
+@if(session()->has('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-circle me-2"></i>
+        {{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
 <!-- Export Filters Panel -->
+@if(auth()->user()->is_superadmin)
 <div class="collapse mb-4" id="exportFilters">
     <div class="card border-success">
         <div class="card-header bg-success text-white">
@@ -87,6 +98,7 @@
         </div>
     </div>
 </div>
+@endif
 
 <!-- Filter Cards -->
 <div class="row mb-4">
@@ -221,6 +233,15 @@
                                         <i class="bi bi-pencil"></i>
                                     </a>
                                     @endcan
+                                    @if(auth()->user()->is_superadmin)
+                                    <form action="{{ route('dinas-reports.destroy', $report) }}" method="post" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus laporan {{ $report->report_number }}? Tindakan ini tidak dapat dibatalkan!')">
+                                        @method('delete')
+                                        @csrf
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -295,4 +316,21 @@ document.getElementById('exportForm').addEventListener('submit', function(e) {
     }, 3000);
 });
 </script>
+
+<style nonce="{{ csp_nonce() }}">
+    /* Hover effect for delete button */
+    .btn-outline-danger:hover {
+        background-color: #dc3545 !important;
+        border-color: #dc3545 !important;
+        color: white !important;
+    }
+    
+    .btn-outline-danger:hover i {
+        color: white !important;
+    }
+    
+    .btn-outline-danger {
+        transition: all 0.2s ease-in-out;
+    }
+</style>
 @endsection

@@ -22,10 +22,9 @@
                             
                             <!-- Location -->
                             <div class="contact-item mb-4">
-                            
-                            456<div class="d-flex align-items-start">
+                                <div class="d-flex align-items-start">
                                     <div class="contact-icon">
-                                        <i class="bx bx-map text-primary"></i>
+                                        <i class="bx bx-map text-white"></i>
                                     </div>
                                     <div class="contact-details">
                                         <h6 class="mb-1">Lokasi</h6>
@@ -42,7 +41,7 @@
                             <div class="contact-item mb-4">
                                 <div class="d-flex align-items-start">
                                     <div class="contact-icon">
-                                        <i class="bx bx-envelope text-primary"></i>
+                                        <i class="bx bx-envelope text-white"></i>
                                     </div>
                                     <div class="contact-details">
                                         <h6 class="mb-1">Email</h6>
@@ -68,7 +67,7 @@
                             <div class="contact-item mb-4">
                                 <div class="d-flex align-items-start">
                                     <div class="contact-icon">
-                                        <i class="bx bx-phone text-primary"></i>
+                                        <i class="bx bx-phone text-white"></i>
                                     </div>
                                     <div class="contact-details">
                                         <h6 class="mb-1">Telephone</h6>
@@ -85,7 +84,7 @@
                             <div class="contact-item">
                                 <div class="d-flex align-items-start">
                                     <div class="contact-icon">
-                                        <i class="bx bx-time text-primary"></i>
+                                        <i class="bx bx-time text-white"></i>
                                     </div>
                                     <div class="contact-details">
                                         <h6 class="mb-1">Jam Operasional</h6>

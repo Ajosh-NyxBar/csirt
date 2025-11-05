@@ -68,6 +68,7 @@
 
       <script nonce="<?php echo e(csp_nonce()); ?>" src="/js/dashboard.js"></script>
       <script nonce="<?php echo e(csp_nonce()); ?>" src="<?php echo e(asset('js/services-dashboard.js')); ?>"></script>
+      
   </body>
 </html>
 

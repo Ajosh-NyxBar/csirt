@@ -189,7 +189,7 @@
                                 <div class="service-category mb-3">
                                     <div class="d-flex align-items-center">
                                         <div class="category-icon reactive">
-                                            <i class="bx bx-zap"></i>
+                                            <i class="bx bxs-zap"></i>
                                         </div>
                                         <div>
                                             <h6 class="mb-0">Layanan Reaktif</h6>
@@ -201,7 +201,7 @@
                                 <div class="service-category mb-3">
                                     <div class="d-flex align-items-center">
                                         <div class="category-icon proactive">
-                                            <i class="bx bx-radar"></i>
+                                            <i class="bx bxs-bulb"></i>
                                         </div>
                                         <div>
                                             <h6 class="mb-0">Layanan Proaktif</h6>
@@ -213,7 +213,7 @@
                                 <div class="service-category">
                                     <div class="d-flex align-items-center">
                                         <div class="category-icon readiness">
-                                            <i class="bx bx-shield"></i>
+                                            <i class="bx bxs-shield"></i>
                                         </div>
                                         <div>
                                             <h6 class="mb-0">Layanan Peningkatan Kesiapan</h6>
@@ -226,6 +226,46 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Tim Kami Section -->
+            <?php if($teamMembers->count() > 0): ?>
+            <div class="row mt-5 mb-5">
+                <div class="col-12">
+                    <div class="section-title mb-4">
+                        <h2>Tim Kami</h2>
+                        <p>Profesional yang berdedikasi untuk keamanan siber Kabupaten Purwakarta</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stacked Team Cards Container -->
+            <div class="team-cards-container mb-5" data-aos="fade-up">
+                <?php $__currentLoopData = $teamMembers; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $member): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    <div class="team-card" style="--card-index: <?php echo e($index); ?>;">
+                        <!-- Background Logo Layer -->
+                        <div class="team-card-bg">
+                            <?php $__currentLoopData = $properties->take(1); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $property): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <img src="<?php echo e(asset('storage/' . $property->image)); ?>" alt="CSIRT Logo Background">
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </div>
+                        
+                        <!-- Member Photo -->
+                        <div class="team-card-image">
+                            <img src="<?php echo e(asset('storage/' . $member->image)); ?>" alt="<?php echo e($member->name); ?>">
+                        </div>
+                        
+                        <!-- Card Content -->
+                        <div class="team-card-content">
+                            <h5 class="team-name"><?php echo e($member->name); ?></h5>
+                            <p class="team-position"><?php echo e($member->position); ?></p>
+                            <?php if($member->description): ?>
+                            <p class="team-description"><?php echo e(Str::limit($member->description, 80)); ?></p>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+            </div>
+            <?php endif; ?>
 
             <!-- CTA Section -->
             <div class="row mt-5">

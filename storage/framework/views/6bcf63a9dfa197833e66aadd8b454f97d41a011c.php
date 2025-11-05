@@ -4,11 +4,13 @@
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
     <h1 class="h2">Laporan Dinas</h1>
     <div class="btn-toolbar mb-2 mb-md-0">
+        <?php if(auth()->user()->is_superadmin): ?>
         <div class="btn-group me-2">
             <button type="button" class="btn btn-outline-success" data-bs-toggle="collapse" data-bs-target="#exportFilters">
                 <i class="bi bi-file-earmark-pdf me-1"></i>Export PDF
             </button>
         </div>
+        <?php endif; ?>
         <a href="<?php echo e(route('dinas-reports.create')); ?>" class="btn btn-primary">
             <i class="bi bi-plus-circle me-1"></i>
             Buat Laporan Baru
@@ -25,7 +27,17 @@
     </div>
 <?php endif; ?>
 
+<?php if(session()->has('error')): ?>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-circle me-2"></i>
+        <?php echo e(session('error')); ?>
+
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+<?php endif; ?>
+
 <!-- Export Filters Panel -->
+<?php if(auth()->user()->is_superadmin): ?>
 <div class="collapse mb-4" id="exportFilters">
     <div class="card border-success">
         <div class="card-header bg-success text-white">
@@ -88,6 +100,7 @@
         </div>
     </div>
 </div>
+<?php endif; ?>
 
 <!-- Filter Cards -->
 <div class="row mb-4">
@@ -223,6 +236,15 @@
                                         <i class="bi bi-pencil"></i>
                                     </a>
                                     <?php endif; ?>
+                                    <?php if(auth()->user()->is_superadmin): ?>
+                                    <form action="<?php echo e(route('dinas-reports.destroy', $report)); ?>" method="post" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus laporan <?php echo e($report->report_number); ?>? Tindakan ini tidak dapat dibatalkan!')">
+                                        <?php echo method_field('delete'); ?>
+                                        <?php echo csrf_field(); ?>
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>
@@ -298,5 +320,22 @@ document.getElementById('exportForm').addEventListener('submit', function(e) {
     }, 3000);
 });
 </script>
+
+<style nonce="<?php echo e(csp_nonce()); ?>">
+    /* Hover effect for delete button */
+    .btn-outline-danger:hover {
+        background-color: #dc3545 !important;
+        border-color: #dc3545 !important;
+        color: white !important;
+    }
+    
+    .btn-outline-danger:hover i {
+        color: white !important;
+    }
+    
+    .btn-outline-danger {
+        transition: all 0.2s ease-in-out;
+    }
+</style>
 <?php $__env->stopSection(); ?>
 <?php echo $__env->make('dashboard.layouts.main', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH D:\Magang\Magang Unsika\csirt\resources\views/dashboard/dinas-reports/index.blade.php ENDPATH**/ ?>

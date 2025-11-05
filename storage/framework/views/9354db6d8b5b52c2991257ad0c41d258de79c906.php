@@ -21,6 +21,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 
 
@@ -90,6 +92,254 @@
       section {
         padding: 5rem 0;
       }
+      
+      .loader-logo {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 20px;
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+      
+      @keyframes  pulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.1); opacity: 0.8; }
+      }
+      
+      .loader-text {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-top: 15px;
+        animation: fadeInOut 1.5s ease-in-out infinite;
+      }
+      
+      @keyframes  fadeInOut {
+        0%, 100% { opacity: 0.6; }
+        50% { opacity: 1; }
+      }
+      
+      /* Team Cards - Stacked & Expand on Hover */
+      .team-cards-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 500px;
+        padding: 3rem 2rem;
+        position: relative;
+        margin: 0 auto;
+        max-width: 1400px;
+      }
+      
+      .team-card {
+        position: absolute;
+        width: 280px;
+        height: 420px;
+        border-radius: 20px;
+        background: #ffffff;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        border: 2px solid #f0f0f0;
+        overflow: hidden;
+        /* Dynamic center positioning for any number of cards */
+        left: 50%;
+        /* Stacked state: offset 60px per card, centered */
+        transform: translateX(calc(-50% + (var(--card-index) - 1.5) * 60px));
+        z-index: calc(10 - var(--card-index));
+      }
+      
+      /* Hover state - expand and separate */
+      .team-cards-container:hover .team-card {
+        /* Expanded state: offset 280px per card, centered */
+        transform: translateX(calc(-50% + (var(--card-index) - 1.5) * 280px));
+      }
+      
+      .team-card:hover {
+        transform: translateX(calc(-50% + (var(--card-index) - 1.5) * 280px)) scale(1.08) translateY(-20px) !important;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+        border-color: #4a90e2;
+        z-index: 100 !important;
+      }
+      
+      /* Background Logo Layer - Samar di belakang */
+      .team-card-bg {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.06;
+        transition: opacity 0.4s ease;
+        pointer-events: none;
+      }
+      
+      .team-card-bg img {
+        width: 80%;
+        height: 80%;
+        object-fit: contain;
+        filter: blur(1px);
+      }
+      
+      .team-card:hover .team-card-bg {
+        opacity: 0.12;
+      }
+      
+      /* Member Photo - Grayscale Effect */
+      .team-card-image {
+        position: relative;
+        z-index: 2;
+        overflow: hidden;
+        height: 300px;
+        padding: 1.5rem 1.5rem 0.5rem;
+      }
+      
+      .team-card-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+        border-radius: 15px;
+        filter: grayscale(100%);
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      
+      .team-card:hover .team-card-image img {
+        filter: grayscale(0%);
+        transform: scale(1.05);
+      }
+      
+      /* Card Content */
+      .team-card-content {
+        position: relative;
+        z-index: 2;
+        padding: 1rem 1.5rem 1.5rem;
+        text-align: center;
+      }
+      
+      .team-name {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 0.3rem;
+        transition: color 0.3s ease;
+      }
+      
+      .team-card:hover .team-name {
+        color: #4a90e2;
+      }
+      
+      .team-position {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #4a90e2;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+        opacity: 0.8;
+      }
+      
+      .team-description {
+        font-size: 0.8rem;
+        color: #6c757d;
+        line-height: 1.4;
+        margin-bottom: 0;
+        opacity: 0;
+        max-height: 0;
+        transition: all 0.4s ease;
+        overflow: hidden;
+      }
+      
+      .team-card:hover .team-description {
+        opacity: 1;
+        max-height: 100px;
+      }
+      
+      /* Responsive adjustments */
+      @media (max-width: 1400px) {
+        .team-card {
+          width: 260px;
+          height: 400px;
+          transform: translateX(calc(-50% + (var(--card-index) - 1.5) * 55px));
+        }
+        
+        .team-cards-container:hover .team-card {
+          transform: translateX(calc(-50% + (var(--card-index) - 1.5) * 260px));
+        }
+        
+        .team-card:hover {
+          transform: translateX(calc(-50% + (var(--card-index) - 1.5) * 260px)) scale(1.08) translateY(-20px) !important;
+        }
+        
+        .team-card-image {
+          height: 280px;
+        }
+      }
+      
+      @media (max-width: 1200px) {
+        .team-card {
+          width: 240px;
+          height: 380px;
+          transform: translateX(calc(-50% + (var(--card-index) - 1.5) * 50px));
+        }
+        
+        .team-cards-container:hover .team-card {
+          transform: translateX(calc(-50% + (var(--card-index) - 1.5) * 240px));
+        }
+        
+        .team-card:hover {
+          transform: translateX(calc(-50% + (var(--card-index) - 1.5) * 240px)) scale(1.08) translateY(-20px) !important;
+        }
+        
+        .team-card-image {
+          height: 260px;
+        }
+      }
+      
+      @media (max-width: 991px) {
+        .team-cards-container {
+          flex-direction: column;
+          min-height: auto;
+          padding: 2rem 1rem;
+        }
+        
+        .team-card {
+          position: relative;
+          width: 100%;
+          max-width: 320px;
+          height: 400px;
+          margin: 0 auto 2rem;
+          left: 0;
+          transform: none !important;
+        }
+        
+        .team-cards-container:hover .team-card {
+          transform: none !important;
+        }
+        
+        .team-card:hover {
+          transform: scale(1.03) translateY(-10px) !important;
+        }
+        
+        .team-card-image {
+          height: 280px;
+        }
+        
+        .team-description {
+          opacity: 1;
+          max-height: 100px;
+        }
+      }
+      
+      @media (max-width: 576px) {
+        .team-card {
+          max-width: 280px;
+          height: 380px;
+        }
+        
+        .team-card-image {
+          height: 260px;
+        }
+      }
     </style>
     <?php $__currentLoopData = $profils->take(1); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $profil): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
       <title><?php echo e($profil->name); ?></title>
@@ -98,6 +348,7 @@
 
   </head>
   <body>
+      
       <?php echo $__env->make('layouts.navbar', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?>
       
       <?php echo $__env->renderWhen($includeHero, 'layouts.hero', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path'])); ?>
@@ -165,10 +416,17 @@
             }
         });
       });
-
-      // Loading animation
-      window.addEventListener('load', function() {
-          document.body.classList.add('loaded');
+    </script>
+    
+    <!-- AOS Animation Script -->
+    <script nonce="<?php echo e(csp_nonce()); ?>" src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script nonce="<?php echo e(csp_nonce()); ?>">
+      // Initialize AOS
+      AOS.init({
+        duration: 800,
+        easing: 'ease-in-out',
+        once: true,
+        offset: 100
       });
     </script>
   </body>

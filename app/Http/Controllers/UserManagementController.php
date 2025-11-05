@@ -177,6 +177,19 @@ class UserManagementController extends Controller
      */
     public function destroy(User $user)
     {
-        //
+        // Prevent deleting superadmin
+        if ($user->is_superadmin) {
+            return back()->with('error', 'Cannot delete super administrator account!');
+        }
+        
+        // Prevent user from deleting themselves
+        if ($user->id === auth()->user()->id) {
+            return back()->with('error', 'Cannot delete your own account!');
+        }
+        
+        $userName = $user->name;
+        $user->delete();
+        
+        return redirect('/dashboard/users')->with('success', "User '$userName' has been deleted successfully!");
     }
 }

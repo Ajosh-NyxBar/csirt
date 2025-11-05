@@ -34,6 +34,19 @@
         </div> 
     @endif
 
+    <!-- Error Alert with Enhanced Design -->
+    @if (session()->has('error'))
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-exclamation-circle me-2 text-danger"></i>
+                <div>
+                    <strong>Error!</strong> {{ session('error') }}
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div> 
+    @endif
+
     <!-- Statistics Cards -->
     <div class="row mb-4">
         <div class="col-xl-3 col-md-6 mb-3">
@@ -199,12 +212,18 @@
                                                     <i class="fas fa-edit me-2 text-warning"></i>Edit User
                                                 </a>
                                             </li>
+                                            @unless($user->is_superadmin)
                                             <li><hr class="dropdown-divider"></li>
                                             <li>
-                                                <a class="dropdown-item text-muted" href="#">
-                                                    <i class="fas fa-eye me-2"></i>View Profile
-                                                </a>
+                                                <form action="/dashboard/users/{{ $user->username }}" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete user {{ $user->name }}? This action cannot be undone!')">
+                                                    @method('delete')
+                                                    @csrf
+                                                    <button type="submit" class="dropdown-item text-danger">
+                                                        <i class="fas fa-trash-alt me-2"></i>Delete User
+                                                    </button>
+                                                </form>
                                             </li>
+                                            @endunless
                                         </ul>
                                     </div>
                                 </td>

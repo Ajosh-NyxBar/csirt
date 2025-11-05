@@ -50,6 +50,8 @@ class ImagePropertyController extends Controller
         $validatedData = $request->validate([
             'property' => 'required|max:255',
             'name' => 'required|max:255|unique:image_properties',
+            'position' => 'nullable|max:255',
+            'description' => 'nullable',
             'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048'
         ]);
 
@@ -101,6 +103,8 @@ class ImagePropertyController extends Controller
     {
         $rules = [
             'property' => 'required|max:255',
+            'position' => 'nullable|max:255',
+            'description' => 'nullable',
             'image' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048'
         ];
 

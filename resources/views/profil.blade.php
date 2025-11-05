@@ -189,7 +189,7 @@
                                 <div class="service-category mb-3">
                                     <div class="d-flex align-items-center">
                                         <div class="category-icon reactive">
-                                            <i class="bx bx-zap"></i>
+                                            <i class="bx bxs-zap"></i>
                                         </div>
                                         <div>
                                             <h6 class="mb-0">Layanan Reaktif</h6>
@@ -201,7 +201,7 @@
                                 <div class="service-category mb-3">
                                     <div class="d-flex align-items-center">
                                         <div class="category-icon proactive">
-                                            <i class="bx bx-radar"></i>
+                                            <i class="bx bxs-bulb"></i>
                                         </div>
                                         <div>
                                             <h6 class="mb-0">Layanan Proaktif</h6>
@@ -213,7 +213,7 @@
                                 <div class="service-category">
                                     <div class="d-flex align-items-center">
                                         <div class="category-icon readiness">
-                                            <i class="bx bx-shield"></i>
+                                            <i class="bx bxs-shield"></i>
                                         </div>
                                         <div>
                                             <h6 class="mb-0">Layanan Peningkatan Kesiapan</h6>
@@ -226,6 +226,46 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Tim Kami Section -->
+            @if($teamMembers->count() > 0)
+            <div class="row mt-5 mb-5">
+                <div class="col-12">
+                    <div class="section-title mb-4">
+                        <h2>Tim Kami</h2>
+                        <p>Profesional yang berdedikasi untuk keamanan siber Kabupaten Purwakarta</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stacked Team Cards Container -->
+            <div class="team-cards-container mb-5" data-aos="fade-up">
+                @foreach($teamMembers as $index => $member)
+                    <div class="team-card" style="--card-index: {{ $index }};">
+                        <!-- Background Logo Layer -->
+                        <div class="team-card-bg">
+                            @foreach ($properties->take(1) as $property)
+                                <img src="{{ asset('storage/' . $property->image) }}" alt="CSIRT Logo Background">
+                            @endforeach
+                        </div>
+                        
+                        <!-- Member Photo -->
+                        <div class="team-card-image">
+                            <img src="{{ asset('storage/' . $member->image) }}" alt="{{ $member->name }}">
+                        </div>
+                        
+                        <!-- Card Content -->
+                        <div class="team-card-content">
+                            <h5 class="team-name">{{ $member->name }}</h5>
+                            <p class="team-position">{{ $member->position }}</p>
+                            @if($member->description)
+                            <p class="team-description">{{ Str::limit($member->description, 80) }}</p>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            @endif
 
             <!-- CTA Section -->
             <div class="row mt-5">

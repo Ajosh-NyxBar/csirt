@@ -35,7 +35,16 @@
               <div class="form-floating mb-3">
                 <input type="password" name="password" class="form-control rounded @error('password') is-invalid @enderror" id="password" placeholder="Password" required>
                 <label for="password">Password</label>
+                <small class="form-text text-muted">Minimal 8 karakter: huruf besar, kecil, angka & simbol</small>
                 @error('password')
+                <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+              </div>
+
+              <div class="form-floating mb-3">
+                <input type="password" name="password_confirmation" class="form-control rounded @error('password_confirmation') is-invalid @enderror" id="password_confirmation" placeholder="Confirm Password" required>
+                <label for="password_confirmation">Confirm Password</label>
+                @error('password_confirmation')
                 <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
               </div>
